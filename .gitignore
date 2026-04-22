@@ -1,0 +1,12 @@
+.venv/
+.idea/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+demo/db.sqlite3
+
+demo-frontend/node_modules/
+demo-frontend/dist/
+demo-frontend/*.tsbuildinfo
+demo-frontend/node_modules/.tmp/

@@ -253,6 +253,12 @@ npm run dev
 
 Open `http://127.0.0.1:5173/`.
 
+GitHub Pages demo deployment is configured in `.github/workflows/pages.yml`. It builds the React demo in static mock mode because GitHub Pages cannot run Django:
+
+```text
+https://yaroluck.github.io/TableFilters/
+```
+
 ## Tests
 
 ```bash

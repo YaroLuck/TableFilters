@@ -35,6 +35,36 @@ Vite proxies `/api/*` to `http://127.0.0.1:8000`. To use another backend:
 VITE_API_PROXY_TARGET=http://127.0.0.1:9000 npm run dev
 ```
 
+## GitHub Pages
+
+GitHub Pages cannot run the Django backend. The Pages deployment uses the same metadata/options contract, but serves demo data from a static mock API.
+
+The workflow lives in:
+
+```text
+.github/workflows/pages.yml
+```
+
+It builds with:
+
+```bash
+VITE_USE_MOCKS=true VITE_BASE_PATH=/TableFilters/ npm run build
+```
+
+Expected public URL:
+
+```text
+https://yaroluck.github.io/TableFilters/
+```
+
+For a real hosted backend, build with:
+
+```bash
+VITE_API_BASE_URL=https://your-api.example.com npm run build
+```
+
+The backend must allow CORS for the frontend origin in that mode.
+
 ## Structure
 
 ```text

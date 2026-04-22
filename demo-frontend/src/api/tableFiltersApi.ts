@@ -1,6 +1,14 @@
 import { requestJson } from "./client";
+import {
+  fetchMockDynamicOptions,
+  fetchMockFilterSchema,
+  fetchMockProducts,
+} from "../mocks/mockApi";
 import type { DynamicOptionsResponse, FilterSchema } from "../types/filters";
 import type { Product } from "../types/products";
+
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "";
+const USE_MOCKS = import.meta.env.VITE_USE_MOCKS === "true";
 
 export const FILTER_SCHEMA_URL = "/api/products/filters/";
 export const PRODUCTS_URL = "/api/products/";
@@ -13,18 +21,28 @@ export interface OptionsQuery {
 }
 
 export async function fetchFilterSchema(): Promise<FilterSchema> {
-  return requestJson<FilterSchema>(FILTER_SCHEMA_URL);
+  if (USE_MOCKS) {
+    return fetchMockFilterSchema();
+  }
+  return requestJson<FilterSchema>(apiUrl(FILTER_SCHEMA_URL));
 }
 
 export async function fetchProducts(queryString = ""): Promise<Product[]> {
   const url = queryString ? `${PRODUCTS_URL}?${queryString}` : PRODUCTS_URL;
-  return requestJson<Product[]>(url);
+  if (USE_MOCKS) {
+    return fetchMockProducts(queryString);
+  }
+  return requestJson<Product[]>(apiUrl(url));
 }
 
 export async function fetchDynamicOptions(
   url: string,
   query: OptionsQuery,
 ): Promise<DynamicOptionsResponse> {
+  if (USE_MOCKS) {
+    return fetchMockDynamicOptions(query);
+  }
+
   const baseUrl = normalizeLocalUrl(url);
   const [path, existingQuery = ""] = baseUrl.split("?");
   const params = new URLSearchParams(existingQuery);
@@ -53,6 +71,18 @@ function normalizeLocalUrl(url: string): string {
     const parsed = new URL(url);
     return `${parsed.pathname}${parsed.search}`;
   } catch {
-    return url;
+    return apiUrl(url);
   }
+}
+
+function apiUrl(path: string): string {
+  if (!API_BASE_URL) {
+    return path;
+  }
+
+  if (/^https?:\/\//.test(path)) {
+    return path;
+  }
+
+  return `${API_BASE_URL.replace(/\/$/, "")}/${path.replace(/^\//, "")}`;
 }
